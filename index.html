@@ -1,118 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1220">
-  <title>SaveUp — Quản lý mục tiêu tiết kiệm</title>
+  <meta name="theme-color" content="#101827">
+  <title>SaveUp — Theo dõi mục tiêu tiết kiệm</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
+  <main class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#"><span class="brand-mark">S</span><span>save<span class="brand-accent">up</span></span></a>
-      <div class="top-right"><span class="local-tag"><i></i> Lưu trên thiết bị</span><span id="clock" class="clock">--:--:--</span></div>
+      <a class="brand" href="#"><span class="brand-mark">S</span><span>SaveUp</span></a>
+      <div class="top-meta"><span class="live-dot"></span><span id="todayLabel">Đang tải ngày...</span></div>
     </header>
 
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">KẾ HOẠCH CỦA BẠN</p>
-        <h1>Từng chút một,<br><span>chạm tới mục tiêu.</span></h1>
-        <p class="subtext">Quản lý nhiều mục tiêu và ghi lại hành trình tiết kiệm mỗi ngày.</p>
+      <div>
+        <p class="eyebrow">QUẢN LÝ TÀI CHÍNH CÁ NHÂN</p>
+        <h1>Mỗi ngày một chút,<br><span>tiến gần mục tiêu.</span></h1>
+        <p class="hero-copy">Tạo mục tiêu riêng và theo dõi hành trình tiết kiệm của bạn.</p>
       </div>
-      <div class="hero-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="coin">₫</div><div class="spark spark-one">✦</div><div class="spark spark-two">✧</div></div>
+      <div class="hero-symbol" aria-hidden="true">↗</div>
     </section>
 
-    <section class="panel create-panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">BẮT ĐẦU HÀNH TRÌNH</p><h2>Tạo mục tiêu mới</h2></div><span class="step">01</span>
-      </div>
-      <form id="goalForm" class="form-grid">
-        <label class="field field-wide">Tên mục tiêu<input id="newName" maxlength="60" required placeholder="Ví dụ: Mua skin Violet"></label>
-        <label class="field">Số tiền cần đạt (₫)<input id="newTarget" type="number" min="1" step="1000" required placeholder="3000000"></label>
-        <label class="field">Ngày bắt đầu<input id="newStart" type="date" required></label>
-        <label class="field field-wide">Trung bình dự kiến mỗi ngày (₫)<input id="newAverage" type="number" min="0" step="1000" placeholder="50000"></label>
-        <button class="primary-btn field-wide" type="submit">＋ Tạo mục tiêu</button>
-      </form>
-      <p class="hint">Mỗi mục tiêu có nhật ký và tiến độ riêng. Mục tiêu cũ vẫn được giữ lại.</p>
+    <section class="summary-grid">
+      <article class="summary-card"><span>Tổng đã tiết kiệm</span><strong id="totalSaved">—</strong><small>Từ tất cả mục tiêu</small></article>
+      <article class="summary-card"><span>Mục tiêu đang thực hiện</span><strong id="activeCount">0</strong><small>Đang theo dõi</small></article>
+      <article class="summary-card"><span>Ngày hôm nay</span><strong id="dateShort">—</strong><small>Theo thời gian thiết bị</small></article>
     </section>
 
-    <section class="goal-section">
-      <div class="section-heading list-heading">
-        <div><p class="eyebrow">DANH SÁCH</p><h2>Mục tiêu của bạn</h2></div>
-        <span id="goalTotal" class="count-pill">0 mục tiêu</span>
-      </div>
-      <nav class="tabs" aria-label="Lọc mục tiêu">
-        <button class="tab active" data-filter="active">Đang thực hiện <span id="countActive">0</span></button>
-        <button class="tab" data-filter="success">Đã thành công <span id="countSuccess">0</span></button>
-        <button class="tab" data-filter="abandoned">Đã bỏ cuộc <span id="countAbandoned">0</span></button>
-      </nav>
-      <div id="goalList" class="goal-list"></div>
+    <section class="section-head">
+      <div><p class="eyebrow">BẮT ĐẦU HÀNH TRÌNH</p><h2>Tạo mục tiêu mới</h2></div>
     </section>
+    <form id="goalForm" class="panel goal-form">
+      <label>Tên mục tiêu<input id="goalName" type="text" placeholder="Nhập tên mục tiêu" maxlength="70" required></label>
+      <label>Số tiền mục tiêu<input id="goalTarget" type="number" min="1" step="1" placeholder="Nhập số tiền cần đạt" required></label>
+      <label>Trung bình dự kiến mỗi ngày<input id="goalAverage" type="number" min="0" step="1" placeholder="Nhập số tiền dự kiến"></label>
+      <label>Ngày bắt đầu<input id="goalStart" type="date" required></label>
+      <button class="primary-btn" type="submit">＋ Tạo mục tiêu</button>
+    </form>
 
-    <section id="detail" class="panel detail-panel hidden">
-      <div class="section-heading detail-heading">
-        <div><p class="eyebrow">CHI TIẾT MỤC TIÊU</p><h2 id="detailName">Mục tiêu</h2></div>
-        <button id="closeDetail" class="icon-btn" type="button" aria-label="Đóng">×</button>
-      </div>
-      <div class="stats-grid">
-        <article class="stat-card main-stat"><span class="stat-label">Đã tiết kiệm</span><strong id="totalSaved">0 ₫</strong><span class="stat-foot">Mục tiêu <b id="targetInline">0 ₫</b></span></article>
-        <article class="stat-card"><span class="stat-label">Còn thiếu</span><strong id="remaining">0 ₫</strong><span class="stat-foot">Để hoàn thành</span></article>
-        <article class="stat-card"><span class="stat-label">Tiến độ</span><strong id="percent">0%</strong><span class="stat-foot">Hoàn thành mục tiêu</span></article>
-        <article class="stat-card"><span class="stat-label">Hôm nay là</span><strong id="dayNumber">Ngày 1</strong><span class="stat-foot" id="dayFoot">Theo ngày lịch</span></article>
-      </div>
-      <article class="progress-panel">
-        <div class="progress-top"><span>Tiến độ mục tiêu</span><b id="progressLabel">0 / 0 ₫</b></div>
-        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
-        <div class="progress-bottom"><span id="startLabel">Bắt đầu</span><span id="finishEstimate">Chưa có ngày dự kiến</span></div>
-      </article>
-      <div class="estimate-row"><div class="estimate-icon">⌁</div><div><b id="estimateTitle">Ngày hoàn thành dự kiến</b><p id="estimateText">Ghi lại khoản tiết kiệm để xem dự kiến.</p></div></div>
-
-      <div class="entry-section">
-        <div class="section-heading"><div><p class="eyebrow">NHẬT KÝ HÔM NAY</p><h3>Hôm nay bạn để dành được bao nhiêu?</h3></div><span class="step">02</span></div>
-        <div class="entry-box">
-          <div class="entry-meta"><span id="todayDay">NGÀY 1</span><span id="todayDate">--/--/----</span></div>
-          <label class="field">Số tiền tiết kiệm hôm nay (₫)<div class="money-input"><span>₫</span><input id="dailyAmount" type="number" min="0" step="1000" placeholder="Nhập số tiền hôm nay"></div></label>
-          <label class="field">Ghi chú <span class="optional">(không bắt buộc)</span><input id="dailyNote" type="text" maxlength="120" placeholder="Ví dụ: Tiền dư / được cho thêm..."></label>
-          <button id="saveDay" class="primary-btn" type="button">Lưu ngày hôm nay <span>↗</span></button>
-          <p id="entryHint" class="entry-hint">Mỗi ngày chỉ ghi một lần. Bạn có thể sửa ngày cũ trong lịch sử.</p>
-        </div>
-      </div>
-
-      <div class="history-heading"><h3>Lịch sử từng ngày</h3><span id="dayCount">0 ngày</span></div>
-      <div id="history" class="history-list"></div>
-
-      <div class="manage-row">
-        <button id="editGoal" class="secondary-btn" type="button">Chỉnh sửa mục tiêu</button>
-        <button id="markSuccess" class="secondary-btn success-btn" type="button">Đánh dấu thành công</button>
-        <button id="markAbandoned" class="secondary-btn danger-btn" type="button">Bỏ mục tiêu</button>
-        <button id="restoreGoal" class="secondary-btn hidden" type="button">Tiếp tục mục tiêu</button>
+    <section class="section-head goals-heading">
+      <div><p class="eyebrow">KHÔNG GIAN CỦA BẠN</p><h2>Mục tiêu tiết kiệm</h2></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="active" type="button">Đang thực hiện</button>
+        <button class="tab" data-filter="success" type="button">Hoàn thành</button>
+        <button class="tab" data-filter="abandoned" type="button">Đã dừng</button>
       </div>
     </section>
-    <footer>SaveUp <span>•</span> Tiến bộ nhỏ mỗi ngày cũng là tiến bộ.</footer>
+    <section id="goalList" class="goal-list">
+      <div class="empty-state"><div class="empty-icon">＋</div><h3>Chưa có mục tiêu nào</h3><p>Tạo mục tiêu đầu tiên để bắt đầu theo dõi.</p></div>
+    </section>
+
+    <footer>SaveUp <span>•</span> Dữ liệu được lưu trên trình duyệt của thiết bị này.</footer>
   </main>
 
-  <dialog id="editDialog" class="dialog">
-    <form id="editForm" method="dialog" class="dialog-card">
-      <div class="section-heading"><div><p class="eyebrow">CẬP NHẬT</p><h2>Chỉnh sửa mục tiêu</h2></div><button class="icon-btn" value="cancel" aria-label="Đóng">×</button></div>
-      <label class="field">Tên mục tiêu<input id="editName" maxlength="60" required></label>
-      <label class="field">Số tiền mục tiêu (₫)<input id="editTarget" type="number" min="1" required></label>
-      <label class="field">Trung bình dự kiến mỗi ngày (₫)<input id="editAverage" type="number" min="0"></label>
-      <label class="field">Ngày bắt đầu<input id="editStart" type="date" required></label>
-      <div class="dialog-actions"><button class="secondary-btn" value="cancel">Hủy</button><button id="confirmEdit" class="primary-btn" value="save">Lưu thay đổi</button></div>
+  <dialog id="detailDialog" class="dialog">
+    <div class="dialog-head"><div><p class="eyebrow">CHI TIẾT MỤC TIÊU</p><h2 id="detailTitle"></h2></div><button class="icon-btn" data-close="detailDialog" aria-label="Đóng">×</button></div>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <dialog id="editEntryDialog" class="dialog small-dialog">
+    <div class="dialog-head"><div><p class="eyebrow">NHẬT KÝ TIẾT KIỆM</p><h2>Chỉnh sửa ngày</h2></div><button class="icon-btn" data-close="editEntryDialog" aria-label="Đóng">×</button></div>
+    <form id="editEntryForm" class="stack-form">
+      <input id="editEntryDate" type="hidden">
+      <label>Số tiền đã tiết kiệm<input id="editEntryAmount" type="number" min="0" step="1" required></label>
+      <label>Ghi chú<textarea id="editEntryNote" rows="2" placeholder="Ghi chú (không bắt buộc)"></textarea></label>
+      <button class="primary-btn" type="submit">Lưu thay đổi</button>
     </form>
   </dialog>
 
-  <dialog id="entryDialog" class="dialog">
-    <form id="entryForm" method="dialog" class="dialog-card">
-      <div class="section-heading"><div><p class="eyebrow">NHẬT KÝ</p><h2 id="editEntryTitle">Sửa ngày</h2></div><button class="icon-btn" value="cancel" aria-label="Đóng">×</button></div>
-      <p id="editEntryDate" class="dialog-sub"></p>
-      <label class="field">Số tiền (₫)<input id="editEntryAmount" type="number" min="0" step="1000" required></label>
-      <label class="field">Ghi chú<input id="editEntryNote" maxlength="120"></label>
-      <div class="dialog-actions"><button class="secondary-btn" value="cancel">Hủy</button><button id="confirmEntry" class="primary-btn" value="save">Lưu chỉnh sửa</button></div>
+  <dialog id="editGoalDialog" class="dialog small-dialog">
+    <div class="dialog-head"><div><p class="eyebrow">THÔNG TIN MỤC TIÊU</p><h2>Chỉnh sửa mục tiêu</h2></div><button class="icon-btn" data-close="editGoalDialog" aria-label="Đóng">×</button></div>
+    <form id="editGoalForm" class="stack-form">
+      <label>Tên mục tiêu<input id="editGoalName" type="text" maxlength="70" required></label>
+      <label>Số tiền mục tiêu<input id="editGoalTarget" type="number" min="1" step="1" required></label>
+      <label>Trung bình dự kiến mỗi ngày<input id="editGoalAverage" type="number" min="0" step="1"></label>
+      <label>Ngày bắt đầu<input id="editGoalStart" type="date" required></label>
+      <button class="primary-btn" type="submit">Lưu mục tiêu</button>
     </form>
   </dialog>
-  <div id="toast" class="toast" role="status"></div>
+
   <script src="script.js"></script>
 </body>
 </html>
