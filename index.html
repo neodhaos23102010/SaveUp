@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>SaveUp — Theo dõi tiết kiệm</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">S</span><span>save<span class="brand-accent">up</span></span></a>
+      <span class="local-tag"><i></i> Đã lưu trên thiết bị</span>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">KẾ HOẠCH TIẾT KIỆM CỦA BẠN</p>
+        <h1>Từng chút một,<br><span>chạm tới mục tiêu.</span></h1>
+        <p class="subtext">Ghi lại số tiền mỗi ngày và theo dõi hành trình của bạn.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="coin">₫</div><div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
+      </div>
+    </section>
+
+    <section class="setup panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">THIẾT LẬP</p><h2>Mục tiêu của bạn</h2></div>
+        <span class="step">01</span>
+      </div>
+      <div class="form-grid">
+        <label class="field field-wide">Tên mục tiêu
+          <input id="goalName" type="text" placeholder="Ví dụ: Để Tiền Đi Ăn">
+        </label>
+        <label class="field">Số tiền mục tiêu (₫)
+          <input id="target" type="number" min="1" step="1000" placeholder="0">
+        </label>
+        <label class="field">Ngày bắt đầu
+          <input id="startDate" type="date">
+        </label>
+      </div>
+      <p class="hint">Bạn có thể chỉnh mục tiêu hoặc ngày bắt đầu bất cứ lúc nào.</p>
+    </section>
+
+    <section class="overview">
+      <div class="section-heading overview-heading">
+        <div><p class="eyebrow">TỔNG QUAN</p><h2>Hành trình hiện tại</h2></div>
+        <span class="live-pill"><i></i> Đang theo dõi</span>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card main-stat">
+          <span class="stat-label">Đã tiết kiệm</span>
+          <strong id="totalSaved">0 ₫</strong>
+          <span class="stat-foot">Trên mục tiêu <b id="targetInline">0 ₫</b></span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Còn thiếu</span>
+          <strong id="remaining">0 ₫</strong>
+          <span class="stat-foot">Để hoàn thành mục tiêu</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Tiến độ</span>
+          <strong id="percent">0%</strong>
+          <span class="stat-foot">Phần trăm hoàn thành</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Ngày hiện tại</span>
+          <strong id="dayNumber">Ngày 0</strong>
+          <span class="stat-foot" id="dayFoot">Chưa bắt đầu</span>
+        </article>
+      </div>
+      <article class="progress-panel panel">
+        <div class="progress-top"><span>Tiến độ mục tiêu</span><b id="progressLabel">0 / 0 ₫</b></div>
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div class="progress-bottom"><span>Bắt đầu</span><span id="finishEstimate">Chưa có ngày dự kiến</span></div>
+      </article>
+      <div class="estimate-row">
+        <div class="estimate-icon">⌁</div>
+        <div><b id="estimateTitle">Ngày hoàn thành dự kiến</b><p id="estimateText">Nhập mục tiêu và ghi tiền tiết kiệm để xem dự kiến.</p></div>
+      </div>
+    </section>
+
+    <section class="daily panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">NHẬT KÝ TIẾT KIỆM</p><h2>Hôm nay bạn để dành được bao nhiêu?</h2></div>
+        <span class="step">02</span>
+      </div>
+      <div class="entry-box">
+        <div class="entry-meta"><span id="nextDay">NGÀY 1</span><span id="entryDateLabel">Ngày bắt đầu</span></div>
+        <label class="field">Số tiền tiết kiệm hôm nay (₫)
+          <div class="money-input"><span>₫</span><input id="dailyAmount" type="number" min="0" step="1000" placeholder="Nhập số tiền hôm nay"></div>
+        </label>
+        <label class="field">Ghi chú <span class="optional">(không bắt buộc)</span>
+          <input id="dailyNote" type="text" maxlength="100" placeholder="Ví dụ: Tiền dư / được cho thêm...">
+        </label>
+        <button id="saveDay" class="primary-btn">Lưu ngày này <span>↗</span></button>
+        <p class="entry-hint">Mỗi lần lưu sẽ tạo một ngày mới trong nhật ký. Ngày không tiết kiệm được có thể nhập 0₫.</p>
+      </div>
+      <div class="history-heading"><h3>Lịch sử từng ngày</h3><span id="dayCount">0 ngày</span></div>
+      <div id="history" class="history-list">
+        <div class="empty-state"><span>✦</span><b>Chưa có ngày nào được ghi lại</b><p>Ngày tiết kiệm đầu tiên của bạn sẽ xuất hiện ở đây.</p></div>
+      </div>
+    </section>
+
+    <footer>SaveUp <span>•</span> Tiến bộ nhỏ mỗi ngày cũng là tiến bộ.</footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
