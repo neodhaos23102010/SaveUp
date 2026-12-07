@@ -143,3 +143,143 @@ $("editGoalForm").addEventListener("submit",e=>{
 });
 document.querySelectorAll("[data-close]").forEach(btn=>btn.addEventListener("click",()=>$(btn.dataset.close).close()));
 render();
+
+
+// ADVANCED STATISTICS — reads the existing saveup-neutral-v3 data without changing its schema.
+let statsRange = '7';
+let statsMode = 'day';
+const formatMoneyShort = value => {
+  const n = Number(value)||0;
+  if (n >= 1_000_000_000) return (n/1_000_000_000).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tỷ';
+  if (n >= 1_000_000) return (n/1_000_000).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';
+  if (n >= 1_000) return (n/1_000).toLocaleString('vi-VN',{maximumFractionDigits:1})+'k';
+  return money(n);
+};
+const shiftDate = (date, days) => { const d=parseDate(date); d.setDate(d.getDate()+days); return localDate(d); };
+const allDailyTotals = () => {
+  const map = new Map();
+  goals.forEach(g => (g.entries||[]).forEach(e => {
+    const amount=Number(e.amount)||0;
+    map.set(e.date,(map.get(e.date)||0)+amount);
+  }));
+  return map;
+};
+function currentSavingStreak(dailyMap) {
+  const today=localDate();
+  let cursor=dailyMap.has(today)?today:shiftDate(today,-1);
+  if(!dailyMap.has(cursor)) return 0;
+  let streak=0;
+  while(dailyMap.has(cursor) && streak<10000){streak++;cursor=shiftDate(cursor,-1);}
+  return streak;
+}
+function startOfWeek(dateStr) {
+  const d=parseDate(dateStr); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return localDate(d);
+}
+function buildChartGroups(dailyMap, start, end, mode) {
+  const groups=new Map();
+  let cursor=start;
+  while(cursor<=end){
+    let key,label;
+    if(mode==='month'){
+      key=cursor.slice(0,7); const [y,m]=key.split('-'); label=`T${Number(m)}/${y.slice(2)}`;
+      cursor=`${key}-01`; const d=parseDate(cursor); d.setMonth(d.getMonth()+1); cursor=localDate(d);
+    } else if(mode==='week'){
+      key=startOfWeek(cursor); label=`Tuần ${formatDate(key).slice(0,5)}`;
+      const d=parseDate(key); d.setDate(d.getDate()+7); cursor=localDate(d);
+    } else {
+      key=cursor; label=parseDate(key).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'}); cursor=shiftDate(cursor,1);
+    }
+    if(!groups.has(key)) groups.set(key,{key,label,value:0});
+  }
+  for(const [date,amount] of dailyMap){
+    if(date<start||date>end)continue;
+    let key=mode==='month'?date.slice(0,7):mode==='week'?startOfWeek(date):date;
+    if(groups.has(key)) groups.get(key).value+=amount;
+  }
+  return [...groups.values()];
+}
+function renderSavingsChart(dailyMap,start,end){
+  const container=$('savingsChart');
+  let chartStart=start;
+  if(statsRange==='all' && statsMode==='day'){
+    const first=[...dailyMap.keys()].sort()[0];
+    if(first && dayNumber(first,end)>61) chartStart=shiftDate(end,-60);
+  }
+  const points=buildChartGroups(dailyMap,chartStart,end,statsMode);
+  $('chartCaption').textContent=statsMode==='day'?'Tổng tiền ghi nhận theo ngày':statsMode==='week'?'Tổng tiền ghi nhận theo tuần':'Tổng tiền ghi nhận theo tháng';
+  if(!points.some(p=>p.value>0)){container.innerHTML='<div class="chart-empty">Chưa có dữ liệu trong khoảng thời gian này.</div>';return;}
+  const W=760,H=260,L=66,R=18,T=18,B=42,plotW=W-L-R,plotH=H-T-B;
+  const max=Math.max(1,...points.map(p=>p.value));
+  const nice=Math.pow(10,Math.floor(Math.log10(max))); const top=Math.ceil(max/nice)*nice;
+  const x=i=>L+(points.length===1?plotW/2:i*plotW/(points.length-1));
+  const y=v=>T+plotH-(v/top)*plotH;
+  const coords=points.map((p,i)=>({x:x(i),y:y(p.value),...p}));
+  const path=coords.map((p,i)=>`${i?'L':'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const area=`${path} L ${coords[coords.length-1].x} ${T+plotH} L ${coords[0].x} ${T+plotH} Z`;
+  const grid=[0,0.25,0.5,0.75,1].map(f=>{const yy=T+plotH-f*plotH;return `<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" class="chart-grid"/><text x="${L-10}" y="${yy+4}" text-anchor="end" class="chart-y-label">${escapeHTML(formatMoneyShort(top*f))}</text>`}).join('');
+  const stride=Math.max(1,Math.ceil(points.length/7));
+  const labels=coords.map((p,i)=>(i%stride===0||i===coords.length-1)?`<text x="${p.x}" y="${H-12}" text-anchor="middle" class="chart-x-label">${escapeHTML(p.label)}</text>`:'').join('');
+  const dots=coords.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" class="chart-dot"><title>${escapeHTML(p.label)}: ${escapeHTML(money(p.value))}</title></circle>`).join('');
+  container.innerHTML=`<svg class="savings-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ tiết kiệm"><defs><linearGradient id="statsAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7c9cff" stop-opacity=".32"/><stop offset="100%" stop-color="#7c9cff" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" class="chart-area"/><path d="${path}" class="chart-line"/>${dots}${labels}</svg>`;
+}
+function renderGoalComparison(){
+  const box=$('goalComparison');
+  const ranked=[...goals].map(g=>({name:g.name,saved:total(g),target:Number(g.target)||0,status:g.status})).sort((a,b)=>b.saved-a.saved);
+  if(!ranked.length){box.innerHTML='<div class="chart-empty compact">Tạo mục tiêu để xem so sánh.</div>';return;}
+  const max=Math.max(1,...ranked.map(g=>g.saved));
+  box.innerHTML=ranked.map(g=>`<div class="compare-row"><div class="compare-top"><span title="${escapeHTML(g.name)}">${escapeHTML(g.name)}</span><strong>${money(g.saved)}</strong></div><div class="compare-track"><i style="width:${Math.max(g.saved>0?1:0,g.saved/max*100)}%"></i></div><small>${g.target?`${(g.saved/g.target*100).toFixed(1)}% mục tiêu`: 'Chưa đặt số tiền mục tiêu'} · ${g.status==='success'?'Hoàn thành':g.status==='abandoned'?'Đã dừng':'Đang thực hiện'}</small></div>`).join('');
+}
+function renderSavingHabits(dailyMap,periodMap){
+  const box=$('savingHabits');
+  const logged=periodMap.size;
+  const values=[...periodMap.values()];
+  const weekdays=new Array(7).fill(0);
+  for(const [date,amount] of dailyMap){const day=parseDate(date).getDay();weekdays[day]+=amount;}
+  const labels=['CN','T2','T3','T4','T5','T6','T7'];
+  const bestWeekday=weekdays.indexOf(Math.max(...weekdays));
+  const bestDay= [...periodMap.entries()].sort((a,b)=>b[1]-a[1])[0];
+  const count=values.length;
+  const totalPeriod=values.reduce((s,n)=>s+n,0);
+  box.innerHTML=`<div class="habit-item"><span>Ngày có ghi nhận</span><strong>${count} ngày</strong></div><div class="habit-item"><span>Tổng số lượt ghi</span><strong>${goals.reduce((s,g)=>s+(g.entries||[]).filter(e=>e.date>=periodStartForStats()&&e.date<=localDate()).length,0)} lượt</strong></div><div class="habit-item"><span>Ngày trong tuần nổi bật</span><strong>${labels[bestWeekday]}</strong></div><div class="habit-item"><span>Giá trị trung bình / lần ghi</span><strong>${money(count?totalPeriod/count:0)}</strong></div>${bestDay?`<div class="habit-highlight">Ngày nổi bật: <b>${formatDate(bestDay[0])}</b><strong>${money(bestDay[1])}</strong></div>`:''}`;
+}
+function periodStartForStats(){const today=localDate();if(statsRange==='all')return '0001-01-01';return shiftDate(today,-(Number(statsRange)-1));}
+function renderAdvancedStats(){
+  const daily=allDailyTotals(); const today=localDate();
+  const start=statsRange==='all'?( [...daily.keys()].sort()[0]||today ):shiftDate(today,-(Number(statsRange)-1));
+  const period=new Map([...daily.entries()].filter(([d])=>d>=start&&d<=today));
+  const periodTotal=[...period.values()].reduce((s,n)=>s+n,0);
+  const logged=period.size;
+  const best=[...period.entries()].sort((a,b)=>b[1]-a[1])[0];
+  $('statTotalAll').textContent=money(goals.reduce((s,g)=>s+total(g),0));
+  $('statPeriodTotal').textContent=money(periodTotal);
+  $('statPeriodLabel').textContent=statsRange==='all'?'Toàn bộ thời gian':`${statsRange} ngày gần nhất`;
+  $('statAverage').textContent=money(logged?periodTotal/logged:0);
+  $('statLoggedDays').textContent=`${logged} ngày có ghi nhận`;
+  $('statBestAmount').textContent=best?money(best[1]):'—';
+  $('statBestDate').textContent=best?formatDate(best[0]):'Chưa có dữ liệu';
+  $('statStreak').textContent=`${currentSavingStreak(daily)} ngày`;
+  renderSavingsChart(daily,start,today);
+  renderGoalComparison();
+  renderSavingHabits(daily,period);
+}
+function toggleStats(show){
+  const section=$('advancedStats');
+  section.hidden=!show;
+  $('statsToggle').setAttribute('aria-expanded',String(show));
+  $('statsToggle').classList.toggle('active',show);
+  if(show){renderAdvancedStats();section.scrollIntoView({behavior:'smooth',block:'start'});}
+}
+$('statsToggle').addEventListener('click',()=>toggleStats($('advancedStats').hidden));
+$('closeStats').addEventListener('click',()=>toggleStats(false));
+document.querySelectorAll('[data-range]').forEach(btn=>btn.addEventListener('click',()=>{
+  statsRange=btn.dataset.range;
+  document.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('active',b===btn));
+  renderAdvancedStats();
+}));
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+  statsMode=btn.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===btn));
+  renderAdvancedStats();
+}));
+const originalRender=render;
+render=function(){originalRender();if(!$('advancedStats').hidden)renderAdvancedStats();};

@@ -11,7 +11,7 @@
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="#"><span class="brand-mark">S</span><span>SaveUp</span></a>
-      <div class="top-meta"><span class="live-dot"></span><span id="todayLabel">Đang tải ngày...</span></div>
+      <div class="topbar-right"><button id="statsToggle" class="nav-btn" type="button" aria-expanded="false">↗ Thống kê nâng cao</button><div class="top-meta"><span class="live-dot"></span><span id="todayLabel">Đang tải ngày...</span></div></div>
     </header>
 
     <section class="hero">
@@ -27,6 +27,41 @@
       <article class="summary-card"><span>Tổng đã tiết kiệm</span><strong id="totalSaved">—</strong><small>Từ tất cả mục tiêu</small></article>
       <article class="summary-card"><span>Mục tiêu đang thực hiện</span><strong id="activeCount">0</strong><small>Đang theo dõi</small></article>
       <article class="summary-card"><span>Ngày hôm nay</span><strong id="dateShort">—</strong><small>Theo thời gian thiết bị</small></article>
+    </section>
+
+    <section id="advancedStats" class="advanced-stats" hidden aria-label="Thống kê nâng cao">
+      <div class="stats-title-row">
+        <div><p class="eyebrow">NHÌN LẠI HÀNH TRÌNH</p><h2>Thống kê nâng cao</h2><p class="stats-subtitle">Phân tích dựa trên nhật ký tiết kiệm bạn đã ghi.</p></div>
+        <button id="closeStats" class="small-btn" type="button">Đóng thống kê ×</button>
+      </div>
+      <div class="stats-toolbar">
+        <div class="filter-group" aria-label="Khoảng thời gian">
+          <button class="filter-btn active" data-range="7" type="button">7 ngày</button>
+          <button class="filter-btn" data-range="30" type="button">30 ngày</button>
+          <button class="filter-btn" data-range="90" type="button">90 ngày</button>
+          <button class="filter-btn" data-range="all" type="button">Tất cả</button>
+        </div>
+        <div class="filter-group" aria-label="Cách hiển thị biểu đồ">
+          <button class="mode-btn active" data-mode="day" type="button">Ngày</button>
+          <button class="mode-btn" data-mode="week" type="button">Tuần</button>
+          <button class="mode-btn" data-mode="month" type="button">Tháng</button>
+        </div>
+      </div>
+      <div class="advanced-metrics">
+        <article class="metric-card"><span>Tổng đã tiết kiệm</span><strong id="statTotalAll">—</strong><small>Toàn bộ mục tiêu</small></article>
+        <article class="metric-card"><span>Trong khoảng đã chọn</span><strong id="statPeriodTotal">—</strong><small id="statPeriodLabel">7 ngày gần nhất</small></article>
+        <article class="metric-card"><span>Trung bình / ngày ghi</span><strong id="statAverage">—</strong><small id="statLoggedDays">0 ngày có ghi nhận</small></article>
+        <article class="metric-card"><span>Ngày tiết kiệm nhiều nhất</span><strong id="statBestAmount">—</strong><small id="statBestDate">Chưa có dữ liệu</small></article>
+        <article class="metric-card"><span>Chuỗi hiện tại</span><strong id="statStreak">0 ngày</strong><small>Ngày liên tiếp có ghi nhận</small></article>
+      </div>
+      <div class="stats-chart-card">
+        <div class="chart-heading"><div><h3>Dòng tiền tiết kiệm</h3><p id="chartCaption">Tổng tiền ghi nhận theo ngày</p></div><span class="chart-legend"><i></i> Tiền tiết kiệm</span></div>
+        <div id="savingsChart" class="chart-wrap"><div class="chart-empty">Chưa có dữ liệu để vẽ biểu đồ.</div></div>
+      </div>
+      <div class="stats-bottom-grid">
+        <div class="stats-chart-card"><div class="chart-heading"><div><h3>So sánh mục tiêu</h3><p>Tổng tiền đã ghi nhận trong từng mục tiêu</p></div></div><div id="goalComparison" class="goal-comparison"></div></div>
+        <div class="stats-chart-card"><div class="chart-heading"><div><h3>Thói quen tiết kiệm</h3><p>Tổng quan các ngày đã ghi nhận</p></div></div><div id="savingHabits" class="habit-list"></div></div>
+      </div>
     </section>
 
     <section class="section-head">
@@ -52,13 +87,7 @@
       <div class="empty-state"><div class="empty-icon">＋</div><h3>Chưa có mục tiêu nào</h3><p>Tạo mục tiêu đầu tiên để bắt đầu theo dõi.</p></div>
     </section>
 
-    <footer class="site-footer">
-      <div class="footer-line"></div>
-      <div class="footer-brand">Save<span>Up</span></div>
-      <p class="footer-credit">Created &amp; Developed by <strong>NeoDhaos</strong></p>
-      <p class="footer-tagline">NEVER GIVE UP</p>
-      <p class="footer-note">Personal Savings Tracker <span>•</span> Dữ liệu được lưu trên trình duyệt của thiết bị này.</p>
-    </footer>
+    <footer>SaveUp <span>•</span> Dữ liệu được lưu trên trình duyệt của thiết bị này.</footer>
   </main>
 
   <dialog id="detailDialog" class="dialog">
